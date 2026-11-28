@@ -4,7 +4,6 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 const links = [
   ['/dashboard', '▦', 'Overview'],
   ['/orders', '□', 'My orders'],
-  ['/shop', '◉', 'Shop desk'],
   ['/reports', '↗', 'Daily report'],
   ['/about', 'i', 'About'],
   ['/how-it-works', '?', 'How it works'],
@@ -35,6 +34,7 @@ export default function Layout({ children, onNewOrder, onSignOut, notifications,
       <div className="admin-campus"><b>Lovely Professional University</b><small>Campus Print Hub</small></div>
       <nav className="admin-nav">
         <NavLink end to="/admin">Overview</NavLink>
+        <NavLink to="/admin/shop">Shop desk</NavLink>
         <NavLink to="/admin/history">Print history</NavLink>
         <NavLink to="/admin/reports">Reports</NavLink>
         <NavLink to="/dashboard">User dashboard</NavLink>
@@ -57,6 +57,7 @@ export default function Layout({ children, onNewOrder, onSignOut, notifications,
     </main>
     <nav className="admin-mobile-nav">
       <NavLink end to="/admin"><span>▦</span>Overview</NavLink>
+      <NavLink to="/admin/shop"><span>◉</span>Shop desk</NavLink>
       <NavLink to="/admin/history"><span>◷</span>Print history</NavLink>
       <NavLink to="/admin/reports"><span>↗</span>Reports</NavLink>
       <NavLink to="/dashboard"><span>⌂</span>User view</NavLink>
@@ -66,7 +67,7 @@ export default function Layout({ children, onNewOrder, onSignOut, notifications,
   return <div className="app-shell">
     <aside className="sidebar">
       <Link className="brand" to="/dashboard"><div className="logo">P</div><span>printly</span></Link>
-      <button className="campus" onClick={() => navigate('/shop')}>
+      <button className="campus" onClick={() => navigate('/dashboard')}>
         <div className="avatar">LPU</div><div><b>Lovely Professional University</b><small>Campus Print Hub</small></div><span>⌄</span>
       </button>
       <nav>
@@ -105,7 +106,7 @@ export default function Layout({ children, onNewOrder, onSignOut, notifications,
       <NavLink to="/dashboard"><span>▦</span>Overview</NavLink>
       <NavLink to="/orders"><span>□</span>Orders</NavLink>
       <button onClick={onNewOrder}><span>＋</span>Order</button>
-      <NavLink to="/shop"><span>◉</span>Shop</NavLink>
+      <NavLink to="/orders"><span>◉</span>Orders</NavLink>
     </nav>
   </div>;
 }

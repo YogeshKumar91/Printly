@@ -56,7 +56,8 @@ export default function App() {
   const [, setClock] = useState(Date.now());
   const location = useLocation();
   const navigate = useNavigate();
-  const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
+  const isAdminLoginRoute = location.pathname === '/admin/login';
+  const isAdminRoute = !isAdminLoginRoute && (location.pathname === '/admin' || location.pathname.startsWith('/admin/'));
   const signedIn = session?.role === 'admin';
   const signedInUser = session?.role === 'user' && typeof session.email === 'string';
 
@@ -199,22 +200,23 @@ export default function App() {
     return <PageTransition><main className="auth-shell"><p role="status">Checking your sign-in…</p></main></PageTransition>;
   }
 
-  if (location.pathname === '/login') {
+  if (location.pathname === '/login' || isAdminLoginRoute) {
     if (signedIn) return <Navigate to="/admin" replace />;
     if (signedInUser) return <Navigate to="/dashboard" replace />;
-    return <PageTransition><AuthPage initialMode="user" initialError={authStartupError} onLogin={authenticate} onRegister={registerUser} /></PageTransition>;
+    return <PageTransition><AuthPage initialMode={isAdminLoginRoute ? 'admin' : 'user'} initialError={authStartupError} onLogin={authenticate} onRegister={registerUser} /></PageTransition>;
   }
 
-  if (isAdminRoute && !signedIn) {
-    return <PageTransition><AuthPage initialMode="admin" initialError={authStartupError} onLogin={authenticate} onRegister={registerUser} /></PageTransition>;
-  }
+  // Every product route requires the httpOnly, server-verified session cookie.
+  // Browser storage is never used to determine who is authenticated or an admin.
+  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (isAdminRoute && !signedIn) return <Navigate to="/dashboard" replace />;
 
   return <>
     <Layout
       isAdmin={isAdminRoute && signedIn}
       isAdminSignedIn={signedIn}
       isUserSignedIn={signedInUser}
-      onSignOut={() => signOut(isAdminRoute ? '/admin/login' : '/login')}
+      onSignOut={() => signOut('/login')}
       onNewOrder={() => setModal(true)}
       theme={theme}
       onToggleTheme={toggleTheme}
@@ -226,6 +228,7 @@ export default function App() {
       <PageTransition>
         {isAdminRoute ? <Routes>
           <Route path="/admin" element={<AdminPage orders={orders} fileLinks={fileLinks} onMarkReady={markReady} />} />
+          <Route path="/admin/shop" element={<ShopPage orders={orders} onAdvance={advanceOrder} />} />
           <Route path="/admin/history" element={<HistoryPage orders={orders} profile={profile} isAdmin />} />
           <Route path="/admin/reports" element={<ReportsPage orders={orders} isAdmin />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -234,7 +237,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard orders={orders} onNewOrder={() => setModal(true)} />} />
           <Route path="/orders" element={<OrdersPage orders={orders} />} />
           <Route path="/history" element={<HistoryPage orders={orders} profile={profile} />} />
-          <Route path="/shop" element={<ShopPage orders={orders} onAdvance={advanceOrder} />} />
+          <Route path="/shop" element={<Navigate to="/dashboard" replace />} />
           <Route path="/reports" element={<ReportsPage orders={orders} />} />
           <Route path="/settings" element={<SettingsPage profile={profile} onSaveProfile={setProfile} onReset={resetDemoData} onSignOut={() => signOut('/login')} />} />
           <Route path="/about" element={<AboutPage />} />

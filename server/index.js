@@ -51,16 +51,29 @@ function setSessionCookie(response, user) {
   });
 }
 
-function requireSession(request, response, next) {
+async function requireSession(request, response, next) {
   const token = request.cookies[SESSION_COOKIE];
   if (!token) return response.status(401).json({ error: 'You are not signed in.' });
 
   try {
-    request.session = jwt.verify(token, process.env.SESSION_SECRET);
+    const session = jwt.verify(token, process.env.SESSION_SECRET);
+    const user = await User.findById(session.sub);
+    if (!user) {
+      response.clearCookie(SESSION_COOKIE, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
+      return response.status(401).json({ error: 'Your account is no longer available.' });
+    }
+    request.currentUser = user;
     return next();
   } catch {
     return response.status(401).json({ error: 'Your session has expired. Please sign in again.' });
   }
+}
+
+function requireAdmin(request, response, next) {
+  if (request.currentUser?.role !== 'admin') {
+    return response.status(403).json({ error: 'Administrator access is required.' });
+  }
+  return next();
 }
 
 function validEmail(email) {
@@ -126,14 +139,13 @@ app.post('/api/auth/login', async (request, response) => {
 });
 
 app.get('/api/auth/me', requireSession, async (request, response) => {
-  try {
-    const user = await User.findById(request.session.sub);
-    if (!user) return response.status(401).json({ error: 'Your account is no longer available.' });
-    return response.json({ user: publicUser(user) });
-  } catch (error) {
-    console.error('Unable to load signed-in account:', error);
-    return response.status(500).json({ error: 'Unable to load your account.' });
-  }
+  return response.json({ user: publicUser(request.currentUser) });
+});
+
+// Kept server-side so that a changed URL, localStorage value, or forged client state
+// can never grant administrator access to protected application capabilities.
+app.get('/api/admin/session', requireSession, requireAdmin, (request, response) => {
+  return response.json({ user: publicUser(request.currentUser) });
 });
 
 app.post('/api/auth/logout', (request, response) => {
