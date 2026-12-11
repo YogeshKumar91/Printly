@@ -9,6 +9,8 @@
 
 For production, build the frontend with `npm run build`, then start the Express server with `npm start`. Configure the same environment variables in the hosting provider's secret/environment settings, and deploy the Express server to a host that can reach MongoDB Atlas. Serve the app over HTTPS so the session cookie is secure.
 
+Uploaded print documents are saved by the Express API in the `file history/` directory on the server. Use persistent storage if your production host has an ephemeral filesystem.
+
 User accounts are stored in MongoDB with bcrypt password hashes. Browser storage is not used for account credentials or authentication sessions.
 
 Accounts created by the previous browser-only demo are not imported; create those accounts again through the new registration form.

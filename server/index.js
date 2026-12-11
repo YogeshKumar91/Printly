@@ -7,6 +7,7 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { uploadMiddleware } from './uploads.js';
 
 const PORT = Number(process.env.PORT || 3001);
 const SESSION_COOKIE = 'printly_session';
@@ -23,6 +24,7 @@ const User = mongoose.models.User || mongoose.model('User', new mongoose.Schema(
 
 const app = express();
 app.disable('x-powered-by');
+app.use(uploadMiddleware);
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 app.use('/api/auth', rateLimit({

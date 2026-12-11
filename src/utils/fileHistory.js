@@ -8,7 +8,7 @@ export async function saveUploadedFile(file, orderId) {
       body: file
     });
   } catch {
-    throw new Error('The local file service is unavailable. Start the app with npm run dev and try again.');
+    throw new Error('The print upload API is unavailable. Check that the Printly server is running and try again.');
   }
 
   const responseBody = await response.text();
@@ -17,12 +17,12 @@ export async function saveUploadedFile(file, orderId) {
     try {
       result = JSON.parse(responseBody);
     } catch {
-      throw new Error(`The local upload service returned an invalid response (HTTP ${response.status}). Restart the app with npm run dev and try again.`);
+      throw new Error(`The print upload API returned an invalid response (HTTP ${response.status}).`);
     }
   }
-  if (!response.ok) throw new Error(result?.error || `The file could not be saved locally (HTTP ${response.status}).`);
+  if (!response.ok) throw new Error(result?.error || `The print file could not be saved (HTTP ${response.status}).`);
   if (!result?.fileName) {
-    throw new Error('The local upload service returned an empty response. Restart the app with npm run dev and try again.');
+    throw new Error('The print upload API returned an empty response.');
   }
   return result.fileName;
 }
